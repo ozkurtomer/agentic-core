@@ -3,7 +3,8 @@ from saglayici import OllamaSaglayici, GeminiSaglayici
 from dotenv import load_dotenv
 from google import genai
 
-CALISMA_ALANI = Path("calisma_alani").resolve()
+PROJE_KOKU = Path(__file__).resolve().parent
+CALISMA_ALANI = PROJE_KOKU / "calisma_alani"
 MODEL = "gemini-3.5-flash-lite"
 
 def hesapla(a, b, islem):
@@ -21,7 +22,8 @@ def hesapla(a, b, islem):
 
 
 def dosya_oku(yol):
-    tam_yol = Path(yol).resolve()
+    # Göreli yollar çalışılan klasöre göre değil, proje köküne göre çözülür.
+    tam_yol = (PROJE_KOKU / yol).resolve()
     if not tam_yol.is_relative_to(CALISMA_ALANI):
         return "Hata: Sadece calisma_alani klasöründeki dosyalar okunabilir."
     if not tam_yol.is_file():
@@ -96,10 +98,9 @@ def ajani_calistir(saglayici, soru, adim_limiti=10):
 
 if __name__ == "__main__":
     load_dotenv()
-    client = genai.Client()
 
     saglayici = OllamaSaglayici("qwen2.5:7b", araclar=ARAC_TANIMLARI)
-    # saglayici = GeminiSaglayici(client, MODEL, araclar=ARAC_TANIMLARI)
+    # Gemini için: saglayici = GeminiSaglayici(genai.Client(), MODEL, araclar=ARAC_TANIMLARI)
 
     soru = input("Soru: ")
     print(ajani_calistir(saglayici, soru))
